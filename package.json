@@ -1,0 +1,32 @@
+{
+  "name": "keyword-explorer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:web && wrangler dev",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "npm run build:web",
+    "build:web": "vite build --config web/vite.config.ts",
+    "deploy": "npm run build:web && wrangler deploy",
+    "types": "wrangler types",
+    "google-ads:auth": "node scripts/google-ads-auth.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260214.0",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.5.2",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "wrangler": "^4.24.0"
+  },
+  "dependencies": {
+    "hono": "^4.8.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  }
+}
