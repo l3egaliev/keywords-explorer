@@ -140,6 +140,8 @@ export default function App() {
 
             <ResultsTable
               keywords={result.keywords}
+              country={result.country}
+              lang={result.language}
               onExport={() => downloadCsv(result.keywords, result.seed)}
             />
 

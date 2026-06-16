@@ -44,6 +44,40 @@ export interface PlannerConfigStatus {
   customerId: string | null;
 }
 
+export interface GlobalVolumeResponse {
+  keyword: string;
+  globalVolume: number;
+  volumeSource: VolumeSource;
+  countries: Array<{
+    code: string;
+    name: string;
+    flag: string;
+    volume: number;
+    share: number;
+  }>;
+}
+
+export async function fetchGlobalVolume(params: {
+  keyword: string;
+  country: string;
+  lang: string;
+  localVolume: number;
+}): Promise<GlobalVolumeResponse> {
+  const search = new URLSearchParams({
+    keyword: params.keyword,
+    country: params.country,
+    lang: params.lang,
+    localVolume: String(params.localVolume),
+  });
+
+  const res = await fetch(`/api/volume/global?${search}`);
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(err.error ?? `Request failed (${res.status})`);
+  }
+  return res.json();
+}
+
 export async function fetchPlannerStatus(): Promise<PlannerConfigStatus> {
   const res = await fetch("/api/planner/status");
   if (!res.ok) return { configured: false, customerId: null };

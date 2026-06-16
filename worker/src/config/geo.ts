@@ -19,10 +19,26 @@ export const LANGUAGE_TARGETS: Record<string, string> = {
   pt: "languageConstants/1014",
 };
 
+/** Top 5 markets for global volume breakdown */
+export const TOP_GLOBAL_MARKETS = [
+  { code: "us", name: "United States", flag: "🇺🇸", lang: "en", weight: 0.27 },
+  { code: "fr", name: "France", flag: "🇫🇷", lang: "fr", weight: 0.13 },
+  { code: "gb", name: "United Kingdom", flag: "🇬🇧", lang: "en", weight: 0.07 },
+  { code: "br", name: "Brazil", flag: "🇧🇷", lang: "pt", weight: 0.06 },
+  { code: "es", name: "Spain", flag: "🇪🇸", lang: "es", weight: 0.05 },
+] as const;
+
+export const TOP5_MARKET_COVERAGE = TOP_GLOBAL_MARKETS.reduce((s, m) => s + m.weight, 0);
+
 export function resolveGeoTarget(country: string): string {
   return GEO_TARGETS[country.toLowerCase()] ?? GEO_TARGETS.us;
 }
 
 export function resolveLanguageTarget(lang: string): string {
   return LANGUAGE_TARGETS[lang.toLowerCase()] ?? LANGUAGE_TARGETS.en;
+}
+
+export function marketLangForCountry(code: string): string {
+  const market = TOP_GLOBAL_MARKETS.find((m) => m.code === code);
+  return market?.lang ?? "en";
 }

@@ -43,3 +43,16 @@ export interface SuggestResponse {
   query: string;
   suggestions: string[];
 }
+
+export interface GlobalVolumeResponse {
+  keyword: string;
+  globalVolume: number;
+  volumeSource: VolumeSource;
+  countries: Array<{
+    code: string;
+    name: string;
+    flag: string;
+    volume: number;
+    share: number;
+  }>;
+}

@@ -1,0 +1,72 @@
+{\rtf1\ansi\deff0
+{\fonttbl{\f0 Arial;}{\f1 Arial Bold;}}
+\f0\fs22
+
+{\f1\fs28 Keyword Explorer - Google Ads API Design Documentation\par}
+\par
+Applicant: Individual SEO professional (internal use only)\par
+Tool: Keyword Explorer\par
+Repository: https://github.com/l3egaliev/keywords-explorer\par
+Date: June 2026\par
+\par
+
+{\f1\fs24 1. Purpose\par}
+\f0\fs22
+Keyword Explorer is a self-hosted web application for personal SEO keyword research. A single user discovers keyword ideas, estimates traffic potential, and retrieves search volume from Google Keyword Planner. The tool is not a commercial SaaS product and is not offered to external users.\par
+\par
+
+{\f1\fs24 2. Architecture\par}
+\f0\fs22
+Browser UI (React) -> Cloudflare Worker API (Hono) -> Google Ads API v24\par
+The worker also uses Google Autocomplete and Google Trends (no Ads API) for keyword discovery.\par
+Credentials are stored in environment variables only, never in source code.\par
+\par
+
+{\f1\fs24 3. Google Ads API Methods\par}
+\f0\fs22
+Used:\par
+- KeywordPlanIdeaService.generateKeywordIdeas\par
+- KeywordPlanIdeaService.generateKeywordHistoricalMetrics\par
+- CustomerService.listAccessibleCustomers (diagnostics only)\par
+\par
+Not used: campaign management, account creation, reporting, remarketing, conversion tracking.\par
+\par
+Parameters: keywordPlanNetwork=GOOGLE_SEARCH; user-selected geo and language.\par
+Batch: up to 50 keywords per request; max 200 keywords per session.\par
+\par
+
+{\f1\fs24 4. Expected API Volume\par}
+\f0\fs22
+5-20 API calls per manual search. Estimated under 1,000 Keyword Planning calls per day. No automated bulk jobs or scheduled crawlers.\par
+\par
+
+{\f1\fs24 5. Authentication\par}
+\f0\fs22
+OAuth 2.0 with refresh token. Headers: Authorization, developer-token, login-customer-id (MCC). Internal user only.\par
+\par
+
+{\f1\fs24 6. User Flow\par}
+\f0\fs22
+1. User enters seed keyword in web UI\par
+2. Backend collects ideas from Autocomplete/Trends\par
+3. Backend calls generateKeywordIdeas and generateKeywordHistoricalMetrics\par
+4. Results shown: volume, competition, CPC, intent\par
+5. Optional CSV export for personal use\par
+\par
+
+{\f1\fs24 7. Data Handling\par}
+\f0\fs22
+Google data displayed only to the authenticated user. Not stored in shared database. Not sold or redistributed. No public API.\par
+\par
+
+{\f1\fs24 8. Security\par}
+\f0\fs22
+Secrets in .dev.vars / Cloudflare secrets. .dev.vars in .gitignore. HTTPS via Cloudflare Workers.\par
+\par
+
+{\f1\fs24 9. Compliance\par}
+\f0\fs22
+Keyword Planning Services only. Internal users only. Search network only. Manual on-demand usage.\par
+\par
+Contact: rahimbekabdumomunov@gmail.com\par
+}

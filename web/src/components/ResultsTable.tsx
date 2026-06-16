@@ -4,12 +4,15 @@ import {
   COMPETITION_COLORS,
   COMPETITION_LABELS,
   formatCpc,
-  formatTrafficVolume,
 } from "../api";
+import GlobalVolumePopover from "./GlobalVolumePopover";
+import HeaderTooltip from "./HeaderTooltip";
 
 interface Props {
   keywords: KeywordResult[];
   onExport: () => void;
+  country: string;
+  lang: string;
 }
 
 type SortKey =
@@ -46,7 +49,7 @@ const SOURCE_LABELS: Record<KeywordResult["source"], string> = {
   planner: "Planner",
 };
 
-export default function ResultsTable({ keywords, onExport }: Props) {
+export default function ResultsTable({ keywords, onExport, country, lang }: Props) {
   const [filter, setFilter] = useState("");
   const [intentFilter, setIntentFilter] = useState<SearchIntent | "all">("all");
   const [volumeFilter, setVolumeFilter] = useState<"all" | "google_ads" | "estimated">("all");
@@ -85,16 +88,36 @@ export default function ResultsTable({ keywords, onExport }: Props) {
     }
   }
 
-  function SortHeader({ label, field }: { label: string; field: SortKey }) {
+  function SortHeader({
+    label,
+    field,
+    tooltip,
+  }: {
+    label: string;
+    field: SortKey;
+    tooltip?: string;
+  }) {
     const active = sortKey === field;
     return (
-      <button
-        type="button"
-        onClick={() => toggleSort(field)}
-        className={`text-left text-xs uppercase tracking-wide font-medium hover:text-white transition-colors ${active ? "text-accent" : "text-gray-500"}`}
-      >
-        {label} {active ? (sortDir === "asc" ? "↑" : "↓") : ""}
-      </button>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => toggleSort(field)}
+          className={`text-left text-xs uppercase tracking-wide font-medium hover:text-white transition-colors ${active ? "text-accent" : "text-gray-500"}`}
+        >
+          {label} {active ? (sortDir === "asc" ? "\u2191" : "\u2193") : ""}
+        </button>
+        {tooltip && <HeaderTooltip text={tooltip} />}
+      </div>
+    );
+  }
+
+  function StaticHeader({ label, tooltip }: { label: string; tooltip: string }) {
+    return (
+      <div className="flex items-center gap-1 text-xs uppercase tracking-wide text-gray-500 font-medium">
+        <span>{label}</span>
+        <HeaderTooltip text={tooltip} />
+      </div>
     );
   }
 
@@ -106,7 +129,7 @@ export default function ResultsTable({ keywords, onExport }: Props) {
             type="text"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Фильтр..."
+            placeholder={"\u0424\u0438\u043b\u044c\u0442\u0440..."}
             className="px-3 py-2 bg-surface border border-surface-border rounded-lg text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-accent w-48"
           />
           <select
@@ -114,7 +137,7 @@ export default function ResultsTable({ keywords, onExport }: Props) {
             onChange={(e) => setIntentFilter(e.target.value as SearchIntent | "all")}
             className="px-3 py-2 bg-surface border border-surface-border rounded-lg text-sm text-gray-300 focus:outline-none focus:border-accent"
           >
-            <option value="all">Все интенты</option>
+            <option value="all">{"\u0412\u0441\u0435 \u0438\u043d\u0442\u0435\u043d\u0442\u044b"}</option>
             <option value="informational">Informational</option>
             <option value="commercial">Commercial</option>
             <option value="transactional">Transactional</option>
@@ -125,9 +148,9 @@ export default function ResultsTable({ keywords, onExport }: Props) {
             onChange={(e) => setVolumeFilter(e.target.value as typeof volumeFilter)}
             className="px-3 py-2 bg-surface border border-surface-border rounded-lg text-sm text-gray-300 focus:outline-none focus:border-accent"
           >
-            <option value="all">Все volume</option>
+            <option value="all">{"\u0412\u0441\u0435 volume"}</option>
             <option value="google_ads">Google Ads only</option>
-            <option value="estimated">Оценка only</option>
+            <option value="estimated">{"\u041e\u0446\u0435\u043d\u043a\u0430 only"}</option>
           </select>
           <span className="text-sm text-gray-500">
             {filtered.length} / {keywords.length}
@@ -150,16 +173,31 @@ export default function ResultsTable({ keywords, onExport }: Props) {
                 <SortHeader label="Keyword" field="keyword" />
               </th>
               <th className="px-4 py-3 text-left">
-                <SortHeader label="Volume" field="searchVolume" />
+                <SortHeader
+                  label="Volume"
+                  field="searchVolume"
+                  tooltip={"\u041c\u0435\u0441\u044f\u0447\u043d\u044b\u0439 \u043e\u0431\u044a\u0451\u043c \u043f\u043e\u0438\u0441\u043a\u0430. Est \u2014 \u043e\u0446\u0435\u043d\u043a\u0430, Ads \u2014 Google Keyword Planner."}
+                />
               </th>
               <th className="px-4 py-3 text-left">
-                <SortHeader label="KD" field="competitionIndex" />
-              </th>
-              <th className="px-4 py-3 text-left text-xs uppercase tracking-wide text-gray-500 font-medium">
-                CPC
+                <SortHeader
+                  label="KD"
+                  field="competitionIndex"
+                  tooltip={"\u0421\u043b\u043e\u0436\u043d\u043e\u0441\u0442\u044c \u043a\u043b\u044e\u0447\u0430 (Keyword Difficulty) \u043f\u043e \u0438\u043d\u0434\u0435\u043a\u0441\u0443 \u043a\u043e\u043d\u043a\u0443\u0440\u0435\u043d\u0446\u0438\u0438 Google Ads, 0\u2013100."}
+                />
               </th>
               <th className="px-4 py-3 text-left">
-                <SortHeader label="TP" field="trafficPotential" />
+                <StaticHeader
+                  label="CPC"
+                  tooltip={"\u0421\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u044c \u043a\u043b\u0438\u043a\u0430 \u0432 Google Ads (\u0434\u0438\u0430\u043f\u0430\u0437\u043e\u043d min\u2013max)."}
+                />
+              </th>
+              <th className="px-4 py-3 text-left">
+                <SortHeader
+                  label="TP"
+                  field="trafficPotential"
+                  tooltip={"\u041e\u0442\u043d\u043e\u0441\u0438\u0442\u0435\u043b\u044c\u043d\u044b\u0439 \u043f\u043e\u0442\u0435\u043d\u0446\u0438\u0430\u043b \u0442\u0440\u0430\u0444\u0438\u043a\u0430 (0\u2013100) \u0441\u0440\u0435\u0434\u0438 \u0442\u0435\u043a\u0443\u0449\u0438\u0445 \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u043e\u0432."}
+                />
               </th>
               <th className="px-4 py-3 text-left">
                 <SortHeader label="Intent" field="intent" />
@@ -178,9 +216,13 @@ export default function ResultsTable({ keywords, onExport }: Props) {
                 <td className="px-4 py-2.5 font-mono text-gray-200">{row.keyword}</td>
                 <td className="px-4 py-2.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-sm text-white">
-                      {formatTrafficVolume(row.searchVolume ?? row.estMonthlyTraffic)}
-                    </span>
+                    <GlobalVolumePopover
+                      keyword={row.keyword}
+                      localVolume={row.searchVolume ?? row.estMonthlyTraffic}
+                      country={country}
+                      lang={lang}
+                      volumeSource={row.volumeSource}
+                    />
                     <VolumeBadge source={row.volumeSource} />
                   </div>
                 </td>
@@ -196,7 +238,7 @@ export default function ResultsTable({ keywords, onExport }: Props) {
                       )}
                     </span>
                   ) : (
-                    <span className="text-gray-600">—</span>
+                    <span className="text-gray-600">{"\u2014"}</span>
                   )}
                 </td>
                 <td className="px-4 py-2.5 font-mono text-xs text-gray-400">
@@ -212,9 +254,7 @@ export default function ResultsTable({ keywords, onExport }: Props) {
                     {INTENT_LABELS[row.intent]}
                   </span>
                 </td>
-                <td className="px-4 py-2.5 text-gray-500 text-xs">
-                  {SOURCE_LABELS[row.source]}
-                </td>
+                <td className="px-4 py-2.5 text-gray-500 text-xs">{SOURCE_LABELS[row.source]}</td>
               </tr>
             ))}
           </tbody>

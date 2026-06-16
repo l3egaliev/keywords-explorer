@@ -7,6 +7,7 @@ import {
   fetchAutocomplete,
   fetchAutocompleteBatch,
 } from "./services/autocomplete";
+import { fetchGlobalVolume } from "./services/global-volume";
 import { diagnoseGoogleAdsAccess, fetchPlannerMetrics } from "./services/google-ads";
 import {
   classifyIntent,
@@ -16,7 +17,7 @@ import {
   scoreTrafficPotential,
 } from "./services/scoring";
 import { countryToGeo, fetchTrends } from "./services/trends";
-import type { ExploreResponse, KeywordResult, SuggestResponse } from "./types";
+import type { ExploreResponse, GlobalVolumeResponse, KeywordResult, SuggestResponse } from "./types";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -56,6 +57,32 @@ app.get("/api/suggest", async (c) => {
   const suggestions = await fetchAutocomplete(q, { country, language });
   const body: SuggestResponse = { query: q, suggestions };
   return c.json(body);
+});
+
+app.get("/api/volume/global", async (c) => {
+  const keyword = c.req.query("keyword")?.trim();
+  if (!keyword) return c.json({ error: "Missing keyword parameter" }, 400);
+
+  const lang = c.req.query("lang") ?? "en";
+  const country = c.req.query("country") ?? "us";
+  const localVolume = Number(c.req.query("localVolume") ?? 0);
+
+  try {
+    const result = await fetchGlobalVolume(
+      c.env,
+      keyword,
+      lang,
+      localVolume > 0 ? localVolume : undefined,
+      country,
+    );
+    const body: GlobalVolumeResponse = result;
+    return c.json(body);
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : "Failed to fetch global volume" },
+      500,
+    );
+  }
 });
 
 interface KeywordDraft {
@@ -271,3 +298,4 @@ function maskId(id: string): string {
 }
 
 export default app;
+

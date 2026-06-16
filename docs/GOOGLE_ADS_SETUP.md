@@ -48,6 +48,7 @@
 3. Заполни форму → получи **Developer Token**
 4. Статус будет **Pending** + уровень **Test Account** — это нормально на старте
 5. Для **реальных** данных (не test accounts) подай заявку на **Basic Access** в том же API Center (бесплатно, обычно 1–3 дня)
+6. При запросе Basic Access приложи **Design documentation** — готовый файл: [`docs/google-ads-api-design-doc.rtf`](google-ads-api-design-doc.rtf) (или `.md` → сохрани как PDF)
 
 ---
 
